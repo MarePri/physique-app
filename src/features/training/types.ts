@@ -2,7 +2,7 @@
  *  PRIXI V2 — Training Engine Types
  *  ─────────────────────────────────────────────── */
 
-export type MovementCategory = 'push' | 'pull' | 'squat' | 'hinge' | 'core' | 'carry'
+export type MovementCategory = 'push' | 'pull' | 'squat' | 'hinge' | 'core' | 'carry' | 'isolation'
 
 export type WorkoutType = 'strength' | 'hypertrophy' | 'recovery' | 'athletic'
 

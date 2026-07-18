@@ -58,6 +58,11 @@ export const MOVEMENT_TEMPLATES: ExerciseTemplate[] = [
   { id: 'suitcase-carry',        name: 'Suitcase Carry',         category: 'carry', defaultReps: '30s', intensityNote: 'Single side' },
   { id: 'overhead-carry',        name: 'Overhead Carry',         category: 'carry', defaultReps: '20s', intensityNote: 'Lockout' },
   { id: 'kb-bottoms-up-carry',   name: 'KB Bottoms-up Carry',   category: 'carry', defaultReps: '20s', intensityNote: 'Stability' },
+
+  /* ═══════════════ ISOLATION ═══════════════ */
+  { id: 'barbell-curl',          name: 'Barbell Curl',          category: 'isolation', defaultReps: '12', intensityNote: 'Moderate' },
+  { id: 'leg-curl',              name: 'Leg Curl',              category: 'isolation', defaultReps: '12', intensityNote: 'Moderate' },
+  { id: 'calf-raise',            name: 'Calf Raise',            category: 'isolation', defaultReps: '15', intensityNote: 'Moderate' },
 ]
 
 /* ── Lookup helpers ───────────────────────────── */

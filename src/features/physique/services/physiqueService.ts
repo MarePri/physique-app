@@ -27,6 +27,7 @@ import type {
   PhysiquePhase,
   BodyMetricLog,
   NutritionLog,
+  UserProfile,
 } from '../types'
 
 /* ═══════════════════════════════════════════════
@@ -38,6 +39,7 @@ const PROGRESSION = 'progression_logs'
 const PHASES = 'physique_phases'
 const BODY_METRICS = 'body_metrics'
 const NUTRITION = 'nutrition_logs'
+const USER_PROFILES = 'user_profiles'
 
 /* ═══════════════════════════════════════════════
  *  TRAINING PROGRAMS
@@ -324,6 +326,107 @@ export async function deleteNutritionLog(logId: string): Promise<void> {
   await deleteDoc(ref)
 }
 
+/** Update an existing nutrition log entry. */
+export async function updateNutritionLog(
+  logId: string,
+  updates: Partial<Omit<NutritionLog, 'id' | 'userId' | 'createdAt'>>,
+): Promise<void> {
+  const ref = fsDoc(db, NUTRITION, logId)
+  const data: Record<string, unknown> = { ...updates }
+
+  if (updates.date) {
+    data.date = Timestamp.fromDate(new Date(updates.date))
+  }
+
+  await updateDoc(ref, data)
+}
+
+/**
+ * Fetch nutrition logs within a date range (inclusive).
+ * Results are ordered by date ascending (oldest first) so the
+ * caller can compute weekly averages without re-sorting.
+ */
+export async function fetchNutritionLogsForDateRange(
+  userId: string,
+  startDate: string,
+  endDate: string,
+): Promise<NutritionLog[]> {
+  const start = Timestamp.fromDate(new Date(startDate))
+  const end = Timestamp.fromDate(new Date(endDate))
+
+  const q = query(
+    collection(db, NUTRITION),
+    where('userId', '==', userId),
+    where('date', '>=', start),
+    where('date', '<=', end),
+    orderBy('date', 'asc'),
+  )
+
+  const snap = await getDocs(q)
+  return snap.docs.map(mapNutrition)
+}
+
+/** Fetch all nutrition logs for a specific calendar week (Mon-Sun). */
+export async function fetchNutritionLogsForWeek(
+  userId: string,
+  weekStartISO: string, // Monday YYYY-MM-DD
+): Promise<NutritionLog[]> {
+  const start = new Date(weekStartISO)
+  const end = new Date(start)
+  end.setUTCDate(end.getUTCDate() + 6)
+
+  return fetchNutritionLogsForDateRange(
+    userId,
+    start.toISOString(),
+    end.toISOString(),
+  )
+}
+
+/* ═══════════════════════════════════════════════
+ *  USER PROFILES
+ * ═══════════════════════════════════════════════ */
+
+/** Create a user profile (sex, age, height for Mifflin-St Jeor). */
+export async function saveUserProfile(
+  userId: string,
+  profile: Omit<UserProfile, 'id' | 'userId' | 'createdAt'>,
+): Promise<string> {
+  const doc = {
+    ...profile,
+    userId,
+    createdAt: Timestamp.now(),
+  }
+
+  const ref = await addDoc(collection(db, USER_PROFILES), doc)
+  return ref.id
+}
+
+/** Fetch the active (most recent) user profile. */
+export async function fetchUserProfile(
+  userId: string,
+): Promise<UserProfile | null> {
+  const q = query(
+    collection(db, USER_PROFILES),
+    where('userId', '==', userId),
+    orderBy('createdAt', 'desc'),
+    limit(1),
+  )
+
+  const snap = await getDocs(q)
+  if (snap.empty) return null
+
+  return mapUserProfile(snap.docs[0]!)
+}
+
+/** Update a user profile. */
+export async function updateUserProfile(
+  profileId: string,
+  updates: Partial<Omit<UserProfile, 'id' | 'userId' | 'createdAt'>>,
+): Promise<void> {
+  const ref = fsDoc(db, USER_PROFILES, profileId)
+  await updateDoc(ref, updates)
+}
+
 /* ═══════════════════════════════════════════════
  *  MAPPERS
  *
@@ -414,6 +517,18 @@ function mapNutrition(d: DocumentData): NutritionLog {
     carbsG: data.carbsG,
     fatG: data.fatG,
     source: data.source,
+    createdAt: toCreated(d),
+  }
+}
+
+function mapUserProfile(d: DocumentData): UserProfile {
+  const data = d.data()
+  return {
+    id: d.id,
+    userId: data.userId,
+    sex: data.sex,
+    age: data.age,
+    heightCm: data.heightCm,
     createdAt: toCreated(d),
   }
 }

@@ -95,3 +95,16 @@ export interface NutritionLog {
   source: NutritionSource
   createdAt: string // ISO string
 }
+
+/* ── User Profile (Mifflin-St Jeor inputs) ───── */
+
+export type BiologicalSex = 'male' | 'female'
+
+export interface UserProfile {
+  id?: string
+  userId: string
+  sex: BiologicalSex
+  age: number // years
+  heightCm: number // centimetres
+  createdAt: string // ISO string
+}

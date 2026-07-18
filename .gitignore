@@ -1,0 +1,21 @@
+node_modules
+dist
+dist-ssr
+*.local
+
+.env
+.env.local
+
+.DS_Store
+*.log
+
+# vite-plugin-pwa generated files
+dev-dist
+
+# tsc build artifacts
+*.tsbuildinfo
+vite.config.d.ts
+vite.config.js
+
+# AI assistant working directory
+.opencode/

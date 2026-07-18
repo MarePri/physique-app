@@ -51,7 +51,7 @@ export function PhysiqueLogMetricsPage() {
     try {
       let progressPhotoUrl: string | undefined
 
-      if (photoFile) {
+      if (photoFile && storage) {
         const storageRef = ref(
           storage,
           `users/${user.uid}/progress-photos/${Date.now()}-${photoFile.name}`,

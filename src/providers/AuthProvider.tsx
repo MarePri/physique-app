@@ -11,6 +11,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!auth) {
+      // Firebase not configured — enter demo mode so the app still renders.
+      setUser({
+        uid: 'demo-user',
+        email: 'demo@physique.local',
+        displayName: 'Demo User',
+      })
+      setLoading(false)
+      return
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(
         firebaseUser

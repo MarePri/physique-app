@@ -4,6 +4,10 @@
  *  CRUD for training programs, progression logs,
  *  physique phases, body metrics, and nutrition.
  *  Follows the same conventions as trainingService.
+ *
+ *  When Firebase is not configured (no .env), every
+ *  function returns a safe empty value so the UI
+ *  renders without crashing.
  *  ─────────────────────────────────────────────── */
 
 import {
@@ -32,7 +36,7 @@ import type {
 
 /* ═══════════════════════════════════════════════
  *  COLLECTION CONSTANTS
- *  ═══════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════ */
 
 const PROGRAMS = 'training_programs'
 const PROGRESSION = 'progression_logs'
@@ -43,13 +47,14 @@ const USER_PROFILES = 'user_profiles'
 
 /* ═══════════════════════════════════════════════
  *  TRAINING PROGRAMS
- *  ═══════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════ */
 
 /** Create a new training program. */
 export async function saveProgram(
   userId: string,
   program: Omit<TrainingProgram, 'id' | 'userId' | 'createdAt'>,
 ): Promise<string> {
+  if (!db) return 'demo-id'
   const doc = {
     ...program,
     userId,
@@ -66,6 +71,7 @@ export async function updateProgram(
   programId: string,
   updates: Partial<Omit<TrainingProgram, 'id' | 'userId' | 'createdAt'>>,
 ): Promise<void> {
+  if (!db) return
   const ref = fsDoc(db, PROGRAMS, programId)
   const data: Record<string, unknown> = { ...updates }
 
@@ -80,6 +86,7 @@ export async function updateProgram(
 export async function fetchActiveProgram(
   userId: string,
 ): Promise<TrainingProgram | null> {
+  if (!db) return null
   const q = query(
     collection(db, PROGRAMS),
     where('userId', '==', userId),
@@ -98,6 +105,7 @@ export async function fetchPrograms(
   userId: string,
   max = 20,
 ): Promise<TrainingProgram[]> {
+  if (!db) return []
   const q = query(
     collection(db, PROGRAMS),
     where('userId', '==', userId),
@@ -111,13 +119,14 @@ export async function fetchPrograms(
 
 /* ═══════════════════════════════════════════════
  *  PROGRESSION LOGS
- *  ═══════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════ */
 
 /** Log a completed exercise session. */
 export async function saveProgressionLog(
   userId: string,
   log: Omit<ProgressionLog, 'id' | 'userId' | 'createdAt'>,
 ): Promise<string> {
+  if (!db) return 'demo-id'
   const doc = {
     ...log,
     userId,
@@ -135,6 +144,7 @@ export async function fetchProgressionForExercise(
   exerciseId: string,
   max = 50,
 ): Promise<ProgressionLog[]> {
+  if (!db) return []
   const q = query(
     collection(db, PROGRESSION),
     where('userId', '==', userId),
@@ -152,6 +162,7 @@ export async function fetchProgressionHistory(
   userId: string,
   max = 100,
 ): Promise<ProgressionLog[]> {
+  if (!db) return []
   const q = query(
     collection(db, PROGRESSION),
     where('userId', '==', userId),
@@ -165,13 +176,14 @@ export async function fetchProgressionHistory(
 
 /* ═══════════════════════════════════════════════
  *  PHYSIQUE PHASES
- *  ═══════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════ */
 
 /** Create a new physique phase. */
 export async function savePhase(
   userId: string,
   phase: Omit<PhysiquePhase, 'id' | 'userId' | 'createdAt'>,
 ): Promise<string> {
+  if (!db) return 'demo-id'
   const doc = {
     ...phase,
     userId,
@@ -188,6 +200,7 @@ export async function updatePhase(
   phaseId: string,
   updates: Partial<Omit<PhysiquePhase, 'id' | 'userId' | 'createdAt'>>,
 ): Promise<void> {
+  if (!db) return
   const ref = fsDoc(db, PHASES, phaseId)
   const data: Record<string, unknown> = { ...updates }
 
@@ -202,6 +215,7 @@ export async function updatePhase(
 export async function fetchActivePhase(
   userId: string,
 ): Promise<PhysiquePhase | null> {
+  if (!db) return null
   const q = query(
     collection(db, PHASES),
     where('userId', '==', userId),
@@ -220,6 +234,7 @@ export async function fetchPhases(
   userId: string,
   max = 10,
 ): Promise<PhysiquePhase[]> {
+  if (!db) return []
   const q = query(
     collection(db, PHASES),
     where('userId', '==', userId),
@@ -233,13 +248,14 @@ export async function fetchPhases(
 
 /* ═══════════════════════════════════════════════
  *  BODY METRICS
- *  ═══════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════ */
 
 /** Log a body metric entry. */
 export async function saveBodyMetric(
   userId: string,
   metric: Omit<BodyMetricLog, 'id' | 'userId' | 'createdAt'>,
 ): Promise<string> {
+  if (!db) return 'demo-id'
   const doc = {
     ...metric,
     userId,
@@ -256,6 +272,7 @@ export async function fetchBodyMetrics(
   userId: string,
   max = 100,
 ): Promise<BodyMetricLog[]> {
+  if (!db) return []
   const q = query(
     collection(db, BODY_METRICS),
     where('userId', '==', userId),
@@ -271,6 +288,7 @@ export async function fetchBodyMetrics(
 export async function fetchLatestBodyMetric(
   userId: string,
 ): Promise<BodyMetricLog | null> {
+  if (!db) return null
   const q = query(
     collection(db, BODY_METRICS),
     where('userId', '==', userId),
@@ -286,13 +304,14 @@ export async function fetchLatestBodyMetric(
 
 /* ═══════════════════════════════════════════════
  *  NUTRITION LOGS
- *  ═══════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════ */
 
 /** Log a daily nutrition entry. */
 export async function saveNutritionLog(
   userId: string,
   log: Omit<NutritionLog, 'id' | 'userId' | 'createdAt'>,
 ): Promise<string> {
+  if (!db) return 'demo-id'
   const doc = {
     ...log,
     userId,
@@ -309,6 +328,7 @@ export async function fetchNutritionLogs(
   userId: string,
   max = 30,
 ): Promise<NutritionLog[]> {
+  if (!db) return []
   const q = query(
     collection(db, NUTRITION),
     where('userId', '==', userId),
@@ -322,6 +342,7 @@ export async function fetchNutritionLogs(
 
 /** Delete a nutrition log entry. */
 export async function deleteNutritionLog(logId: string): Promise<void> {
+  if (!db) return
   const ref = fsDoc(db, NUTRITION, logId)
   await deleteDoc(ref)
 }
@@ -331,6 +352,7 @@ export async function updateNutritionLog(
   logId: string,
   updates: Partial<Omit<NutritionLog, 'id' | 'userId' | 'createdAt'>>,
 ): Promise<void> {
+  if (!db) return
   const ref = fsDoc(db, NUTRITION, logId)
   const data: Record<string, unknown> = { ...updates }
 
@@ -351,6 +373,7 @@ export async function fetchNutritionLogsForDateRange(
   startDate: string,
   endDate: string,
 ): Promise<NutritionLog[]> {
+  if (!db) return []
   const start = Timestamp.fromDate(new Date(startDate))
   const end = Timestamp.fromDate(new Date(endDate))
 
@@ -371,6 +394,7 @@ export async function fetchNutritionLogsForWeek(
   userId: string,
   weekStartISO: string, // Monday YYYY-MM-DD
 ): Promise<NutritionLog[]> {
+  if (!db) return []
   const start = new Date(weekStartISO)
   const end = new Date(start)
   end.setUTCDate(end.getUTCDate() + 6)
@@ -391,6 +415,7 @@ export async function saveUserProfile(
   userId: string,
   profile: Omit<UserProfile, 'id' | 'userId' | 'createdAt'>,
 ): Promise<string> {
+  if (!db) return 'demo-id'
   const doc = {
     ...profile,
     userId,
@@ -405,6 +430,7 @@ export async function saveUserProfile(
 export async function fetchUserProfile(
   userId: string,
 ): Promise<UserProfile | null> {
+  if (!db) return null
   const q = query(
     collection(db, USER_PROFILES),
     where('userId', '==', userId),
@@ -423,6 +449,7 @@ export async function updateUserProfile(
   profileId: string,
   updates: Partial<Omit<UserProfile, 'id' | 'userId' | 'createdAt'>>,
 ): Promise<void> {
+  if (!db) return
   const ref = fsDoc(db, USER_PROFILES, profileId)
   await updateDoc(ref, updates)
 }
@@ -432,7 +459,7 @@ export async function updateUserProfile(
  *
  *  Convert Firestore Timestamps to ISO strings.
  *  Follows the same pattern as trainingService.
- *  ═══════════════════════════════════════════════ */
+ * ═══════════════════════════════════════════════ */
 
 function toDate(d: DocumentData): string {
   const val = d.data().date

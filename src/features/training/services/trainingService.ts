@@ -27,6 +27,7 @@ export async function saveWorkout(
   userId: string,
   workout: GeneratedWorkout,
 ): Promise<string> {
+  if (!db) return 'demo-id'
   const doc: Omit<WorkoutSession, 'id'> = {
     ...workout,
     userId,
@@ -46,6 +47,7 @@ export async function saveWorkout(
 export async function completeWorkout(
   workoutId: string,
 ): Promise<void> {
+  if (!db) return
   const ref = fsDoc(db, COLLECTION, workoutId)
   await updateDoc(ref, {
     completedAt: Timestamp.fromDate(new Date()),
@@ -58,6 +60,7 @@ export async function completeWorkout(
 export async function fetchLatestWorkout(
   userId: string,
 ): Promise<WorkoutSession | null> {
+  if (!db) return null
   const q = query(
     collection(db, COLLECTION),
     where('userId', '==', userId),
@@ -76,6 +79,7 @@ export async function fetchWorkoutHistory(
   userId: string,
   max = 20,
 ): Promise<WorkoutSession[]> {
+  if (!db) return []
   const q = query(
     collection(db, COLLECTION),
     where('userId', '==', userId),

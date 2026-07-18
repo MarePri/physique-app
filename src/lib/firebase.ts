@@ -12,9 +12,18 @@ const firebaseConfig: FirebaseOptions = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-// Guard against re-initialization during Vite HMR.
-export const firebaseApp = getApps().length ? getApps()[0]! : initializeApp(firebaseConfig)
+/**
+ * Detect missing Firebase config early. If the env vars aren't set,
+ * Firebase crashes on initializeApp and the whole React tree dies.
+ * This guard lets the app still render (auth will be unavailable).
+ */
+const hasFirebaseConfig = !!firebaseConfig.apiKey
 
-export const auth = getAuth(firebaseApp)
-export const db = getFirestore(firebaseApp)
-export const storage = getStorage(firebaseApp)
+// Guard against re-initialization during Vite HMR.
+export const firebaseApp = hasFirebaseConfig
+  ? (getApps().length ? getApps()[0]! : initializeApp(firebaseConfig))
+  : null
+
+export const auth = firebaseApp ? getAuth(firebaseApp) : null
+export const db = firebaseApp ? getFirestore(firebaseApp) : null
+export const storage = firebaseApp ? getStorage(firebaseApp) : null

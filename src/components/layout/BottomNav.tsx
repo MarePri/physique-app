@@ -1,10 +1,11 @@
-import { Gauge, Dumbbell, LineChart, Settings } from 'lucide-react'
+import { Gauge, Dumbbell, Target, LineChart, Settings } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
 const tabs = [
   { to: '/', label: 'Dashboard', icon: Gauge, end: true },
   { to: '/training', label: 'Training', icon: Dumbbell },
+  { to: '/physique', label: 'Physique', icon: Target },
   { to: '/progress', label: 'Progress', icon: LineChart },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]

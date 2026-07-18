@@ -9,6 +9,9 @@ import { DashboardPage } from '@/pages/DashboardPage'
 import { ProgressPage } from '@/pages/ProgressPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { TrainingPage } from '@/pages/TrainingPage'
+import { PhysiqueDashboardPage } from '@/pages/PhysiqueDashboardPage'
+import { PhysiquePhasePage } from '@/pages/PhysiquePhasePage'
+import { PhysiqueLogMetricsPage } from '@/pages/PhysiqueLogMetricsPage'
 
 function AnimatedRoutes() {
   const location = useLocation()
@@ -29,6 +32,30 @@ function AnimatedRoutes() {
           element={
             <PageTransition>
               <TrainingPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/physique"
+          element={
+            <PageTransition>
+              <PhysiqueDashboardPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/physique/phase"
+          element={
+            <PageTransition>
+              <PhysiquePhasePage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/physique/log-metrics"
+          element={
+            <PageTransition>
+              <PhysiqueLogMetricsPage />
             </PageTransition>
           }
         />

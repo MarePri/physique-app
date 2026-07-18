@@ -9,7 +9,6 @@ import { getMovementById } from '@/features/training/data/movements'
 import type {
   TrainingProgram,
   WorkoutDay,
-  ExerciseSlot,
   ProgressionLog,
   SetRecord,
   PhysiquePhase,
@@ -407,7 +406,7 @@ function compareMetric(
 }
 
 function buildPhaseEvaluation(
-  phaseType: string,
+  _phaseType: string,
   daysElapsed: number,
   metric: string,
   operator: string,
@@ -419,8 +418,6 @@ function buildPhaseEvaluation(
     metric === 'waist' ? 'waist circumference' :
     metric === 'bodyfat' ? 'body fat %' :
     'bodyweight'
-
-  const operatorLabel = operator === '<=' ? 'dropped to or below' : 'reached or exceeded'
 
   if (met) {
     return `Target met after ${daysElapsed} days — ${metricLabel} is ${current} (target: ${operator} ${threshold}). Consider transitioning to the next phase.`

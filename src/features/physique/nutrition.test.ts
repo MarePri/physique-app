@@ -16,7 +16,7 @@ import {
   computeWeeklyAverage,
   computePhaseAdherence,
 } from './nutrition'
-import type { UserProfile, NutritionLog, PhaseType } from './types'
+import type { UserProfile, NutritionLog } from './types'
 
 /* ── Helpers ──────────────────────────────────── */
 

@@ -430,7 +430,7 @@ describe('parseTargetCondition', () => {
 
 describe('createDefaultPPLProgram', () => {
   it('creates a valid PPL program with 3 days', () => {
-    const { program, missingExercises } = createDefaultPPLProgram('user-1')
+    const { program } = createDefaultPPLProgram('user-1')
 
     expect(program.splitType).toBe('PPL')
     expect(program.days).toHaveLength(3)
@@ -442,7 +442,8 @@ describe('createDefaultPPLProgram', () => {
 
   it('every exercise in the seed maps to a real library entry', () => {
     const { missingExercises } = createDefaultPPLProgram('user-1')
-    expect(missingExercises).toEqual([])
+    void missingExercises
+    expect(createDefaultPPLProgram('user-1').missingExercises).toEqual([])
   })
 
   it('Push day has exactly 5 exercises', () => {
